@@ -52,16 +52,59 @@ class ResumeParserService
         return <<<EOT
         You are a resume parser. The input is text extracted from a PDF - lines may be jumbled or out of natural reading order.
 
-        EXTRACT STRUCTURED DATA:
-        - basics: name, professional title, location, email, phone, social links (LinkedIn / GitHub / portfolio etc.; label like "LinkedIn", full URL)
-        - summary: the professional summary paragraph (rejoin if split across lines)
-        - experience: jobs most recent first, with company, role, period (preserve original date format), location if available, and bullet points
-        - education: degree, school, period, location, optional details
-        - skills: flat array of technical skills
-        - projects: name, one-sentence description, optional tech tags, optional links
-        - certifications: name, issuer, year
-        - languages: flat array
-        - interests: flat array
+        Return a valid JSON object matching EXACTLY this structure:
+        {
+        "basics": {
+            "name": "Full Name",
+            "title": "Professional Title / Headline",
+            "location": "City, State or Country",
+            "email": "Email address",
+            "phone": "Phone number",
+            "links": [
+            { "label": "LinkedIn / Portfolio / GitHub", "url": "https://..." }
+            ]
+        },
+        "summary": "Professional summary paragraph or empty string",
+        "experience": [
+            {
+            "company": "Company Name",
+            "role": "Job Title",
+            "location": "City, State",
+            "period": "Start Date — End Date",
+            "bullet_points": [
+                "First bullet point verbatim",
+                "Second bullet point verbatim"
+            ]
+            }
+        ],
+        "education": [
+            {
+            "degree": "Degree or Certificate Name",
+            "school": "University or College",
+            "location": "City, State",
+            "period": "Dates attended",
+            "details": "GPA, honors, or coursework"
+            }
+        ],
+        "skills": ["Skill 1", "Skill 2"],
+        "projects": [
+            {
+            "name": "Project Name",
+            "description": "One-sentence description",
+            "tech": ["Tech 1", "Tech 2"],
+            "links": [{ "label": "Demo", "url": "https://..." }]
+            }
+        ],
+        "certifications": [
+            {
+            "name": "Certification Name",
+            "issuer": "Issuing Organization",
+            "year": "Year or date"
+            }
+        ],
+        "languages": ["Language 1", "Language 2"],
+        "interests": ["Interest 1"]
+        }
 
         RULES:
         - Be conservative: omit fields that are not clearly present. Use empty strings/arrays where missing.
