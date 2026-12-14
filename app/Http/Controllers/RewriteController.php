@@ -14,45 +14,39 @@ class RewriteController extends Controller
     public function store(Resume $resume, Request $request, ResumeService $logic, ResumeParserService $parser)
     {
         $analysis = Analysis::findOrFail($request->analysis_id);
-        $currentVersion = $resume->currentVersion;
+        $baseVersion = $resume->versions()->findOrFail($analysis->version_id);
 
+        // Filter selected rewrites
         $allRewrites = $analysis->bullet_rewrites;
         $rewrites = $request->has('rewrite_ids')
             ? collect($allRewrites)->filter(fn($r, $i) => in_array((string) ($r['id'] ?? $r['_id'] ?? $i), $request->rewrite_ids))->toArray()
             : $allRewrites;
 
-        // Use currentVersion->raw_text instead of baseVersion
-        $newRaw = $logic->applyRewrites($currentVersion->raw_text, $rewrites);
+        // Surgically patch the structured sections (PRESERVES all un-rewritten bullets)
+        $finalParsed = $logic->patchSections($baseVersion->parsed_sections, $rewrites);
 
-        // Patch structure manually (The Fallback)
-        $patchedFromCurrent = $logic->patchSections($currentVersion->parsed_sections, $rewrites);
+        // Update raw_text so it stays in sync for diffing/exporting
+        $newRaw = $logic->applyRewrites($baseVersion->raw_text, $rewrites);
 
-        // AI Re-parse for structure
-        $reparsed = $parser->parse($newRaw);
+        // Calculate dynamic version number
+        $latestExistingVersion = $resume->versions()->orderBy('version_number', 'desc')->first();
+        $newVersionNumber = $latestExistingVersion ? ((int) $latestExistingVersion->version_number + 1) : 1;
 
-        // Check if the AI parser returned an empty/junk structure
-        $isParsedEmpty = empty($reparsed['experience']) && empty($reparsed['summary']);
-        $baseParsed = $isParsedEmpty ? $patchedFromCurrent : $reparsed;
-
-        // Ensure the final JSON structure actually reflects the rewrites, 
-        // even if the AI re-parser missed them or reverted them.
-        $finalParsed = $logic->patchSections($baseParsed, $rewrites);
-
-        // Checks the highest existing version
-        $latestVersion = $resume->versions()->orderBy('version_number', 'desc')->first();
-        $newVersionNumber = $latestVersion ? ((int) $latestVersion->version_number + 1) : 1;
-
+        // Create the new version
         $newVersion = ResumeVersion::create([
             'resume_id' => $resume->id,
             'version_number' => $newVersionNumber,
             'label' => $request->label ?? "V{$newVersionNumber}",
             'raw_text' => $newRaw,
-            'parsed_sections' => $finalParsed,
+            'parsed_sections' => $finalParsed, // <-- Uses the surgical patch directly!
             'source_type' => 'rewrite',
-            'parent_version_id' => $currentVersion->id,
+            'parent_version_id' => $baseVersion->id,
         ]);
 
-        $resume->update(['latest_version_number' => $newVersionNumber, 'current_version_id' => $newVersion->id]);
+        $resume->update([
+            'latest_version_number' => $newVersionNumber,
+            'current_version_id' => $newVersion->id
+        ]);
 
         return response()->json(['success' => true, 'version' => $newVersion], 201);
     }
