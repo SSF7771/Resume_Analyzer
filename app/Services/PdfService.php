@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use Gemini\Data\Blob;
+use Gemini\Enums\MimeType;
 use Gemini\Laravel\Facades\Gemini;
 use Smalot\PdfParser\Parser;
 use Illuminate\Validation\ValidationException;
@@ -92,29 +94,29 @@ class PdfService
         return $text;
     }
 
-    // Image OCR
-    private function extractImageViaGemini(string $filePath, string $mime): string
+    // Google-gemini-php Multimodal OCR implementation
+    private function extractImageViaGemini(string $filePath, string $extension): string
     {
-        $imageData = base64_encode(file_get_contents($filePath));
+        // Map extension to the official MimeType enum
+        $mimeType = match ($extension) {
+            'png'   => MimeType::IMAGE_PNG,
+            'webp'  => MimeType::IMAGE_WEBP,
+            default => MimeType::IMAGE_JPEG,
+        };
 
-        $prompt = "Extract all text verbatim from this resume image. Maintain natural reading order, sections, job titles, dates, and bullet points. Do not summarize or add markdown.";
+        // Read and base64-encode the image file
+        $base64Image = base64_encode(file_get_contents($filePath));
 
+        $prompt = "You are an optical character recognition (OCR) tool. Transcribe all text from this resume image verbatim. Keep all headings, dates, company names, job titles, and bullet points in logical reading order. Output ONLY the raw transcribed text.";
+
+        // Send text prompt + Blob object (official SDK format)
         $response = Gemini::generativeModel(config('services.gemini.model', 'gemini-2.5-flash'))
             ->generateContent([
-                'contents' => [
-                    [
-                        'role' => 'user',
-                        'parts' => [
-                            ['text' => $prompt],
-                            [
-                                'inlineData' => [
-                                    'mimeType' => $mime,
-                                    'data' => $imageData,
-                                ]
-                            ]
-                        ]
-                    ]
-                ]
+                $prompt,
+                new Blob(
+                    mimeType: $mimeType,
+                    data: $base64Image
+                ),
             ]);
 
         return $response->text();
