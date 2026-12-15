@@ -36,8 +36,8 @@ class PdfService
                 $text = $this->extractDoc($filePath);
 
             // Images (JPG, PNG, WEBP) - Use Gemini Multimodal OCR
-            elseif (str_starts_with($mime, 'image/') || in_array($extension, ['jpg', 'jpeg', 'png', 'webp']))
-                $text = $this->extractImageViaGemini($filePath, $mime);
+            elseif (in_array($extension, ['jpg', 'jpeg', 'png', 'webp']))
+                $text = $this->extractImageViaGemini($filePath, $extension);
 
             $text = trim($text);
 
