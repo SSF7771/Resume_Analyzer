@@ -2,45 +2,121 @@
 
 namespace App\Services;
 
+use Gemini\Laravel\Facades\Gemini;
 use Smalot\PdfParser\Parser;
 use Illuminate\Validation\ValidationException;
+use ZipArchive;
 
 class PdfService
 {
     public function extract(string $filePath): array
     {
-        $parser = new Parser();
-        
-        try {
-            // Parse the PDF file
-            $pdf = $parser->parseFile($filePath);
-            $text = trim($pdf->getText());
-            $details = $pdf->getDetails();
+        $mime = mime_content_type($filePath);
+        $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
 
-            // Heuristic: If text is too short, flag it
-            if (empty($text) || strlen($text) < 50) {
+        $text = '';
+        $meta = ['numPages' => 1];
+
+        try {
+            // PDF Files
+            if ($extension === 'pdf' || $mime === 'application/pdf') {
+                $parser = new Parser();
+                $pdf = $parser->parseFile($filePath);
+                $text = trim($pdf->getText());
+                $meta['numPages'] = $pdf->getDetails()['Pages'] ?? 1;
+            }
+            // Word Document (.docx)
+            elseif ($extension === 'docx')
+                $text = $this->extractDocx($filePath);
+
+            // Legacy Word (.doc)
+            elseif ($extension === 'doc')
+                $text = $this->extractDoc($filePath);
+
+            // Images (JPG, PNG, WEBP) - Use Gemini Multimodal OCR
+            elseif (str_starts_with($mime, 'image/') || in_array($extension, ['jpg', 'jpeg', 'png', 'webp']))
+                $text = $this->extractImageViaGemini($filePath, $mime);
+
+            $text = trim($text);
+
+            if (empty($text) || strlen($text) < 30) {
                 throw ValidationException::withMessages([
-                    'file' => 'Could not extract readable text - is this a scanned or image-only PDF?'
+                    'file' => 'Could not extract readable text from this file. Please ensure it contains readable text.',
                 ]);
             }
 
             return [
                 'text' => $text,
-                'meta' => [
-                    'numPages' => $details['Pages'] ?? null,
-                ],
+                'meta' => $meta,
             ];
 
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
-            // If it's already a ValidationException, rethrow it
-            if ($e instanceof ValidationException) {
-                throw $e;
-            }
-
-            // Otherwise, wrap the error
             throw ValidationException::withMessages([
-                'file' => 'Failed to parse PDF: ' . $e->getMessage()
+                'file' => 'Failed to process file: ' . $e->getMessage(),
             ]);
         }
+    }
+
+    // Pure PHP DOCX extraction (No external libraries needed)
+    private function extractDocx(string $filePath): string
+    {
+        $zip = new ZipArchive();
+        if ($zip->open($filePath) === true) {
+            $xml = $zip->getFromName('word/document.xml');
+            $zip->close();
+            if ($xml) {
+                // Strip XML tags while converting paragraph/break tags to newlines
+                $xml = preg_replace('/<\/w:p>/', "\n", $xml);
+                $xml = preg_replace('/<\/w:r>/', " ", $xml);
+                return trim(strip_tags($xml));
+            }
+        }
+        return '';
+    }
+
+    // Basic legacy .doc extractor
+    private function extractDoc(string $filePath): string
+    {
+        $content = file_get_contents($filePath);
+        $text = '';
+        $lines = explode(chr(0x0D), $content);
+        foreach ($lines as $line) {
+            // Filter non-printable ASCII
+            $clean = preg_replace('/[^a-zA-Z0-9\s\,\.\-\@\:\;\(\)\/]/', '', $line);
+            if (strlen(trim($clean)) > 20) {
+                $text .= trim($clean) . "\n";
+            }
+        }
+        return $text;
+    }
+
+    // Image OCR
+    private function extractImageViaGemini(string $filePath, string $mime): string
+    {
+        $imageData = base64_encode(file_get_contents($filePath));
+
+        $prompt = "Extract all text verbatim from this resume image. Maintain natural reading order, sections, job titles, dates, and bullet points. Do not summarize or add markdown.";
+
+        $response = Gemini::generativeModel(config('services.gemini.model', 'gemini-2.5-flash'))
+            ->generateContent([
+                'contents' => [
+                    [
+                        'role' => 'user',
+                        'parts' => [
+                            ['text' => $prompt],
+                            [
+                                'inlineData' => [
+                                    'mimeType' => $mime,
+                                    'data' => $imageData,
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ]);
+
+        return $response->text();
     }
 }
