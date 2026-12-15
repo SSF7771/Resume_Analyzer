@@ -21,8 +21,8 @@
                                     @csrf
                                     <label
                                         data-dropzone class="dropzone group flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-[var(--border)] bg-[var(--surface-2)] hover:border-[var(--primary)] p-8 text-center cursor-pointer">
-                                        <input id="resume-file" type="file" name="file" accept="application/pdf"
-                                            class="hidden">
+                                        <!-- Accepts valid images, docs, and pdf formats -->
+                                        <input id="resume-file" type="file" name="file" accept=".pdf,.doc,.docx,image/*" class="hidden">
                                         <div
                                             class="icon-tile h-14 w-14 rounded-2xl">
                                             <i data-lucide="upload-cloud" class="w-7 h-7"></i>
