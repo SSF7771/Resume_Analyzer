@@ -47,10 +47,13 @@ window.Roaster = Object.assign(window.Roaster || {}, {
 
     badge: function (text, tone = "neutral") {
         const map = {
-            neutral: "bg-[var(--secondary)] text-[var(--secondary-foreground)] border-[var(--border)]",
+            neutral:
+                "bg-[var(--secondary)] text-[var(--secondary-foreground)] border-[var(--border)]",
             accent: "bg-[var(--accent-soft)] text-[var(--accent-strong)] border-[var(--primary)]/20",
-            success: "bg-[var(--success)]/12 text-[var(--success)] border-[var(--success)]/25",
-            warning: "bg-[var(--warning)]/15 text-[var(--warning)] border-[var(--warning)]/30",
+            success:
+                "bg-[var(--success)]/12 text-[var(--success)] border-[var(--success)]/25",
+            warning:
+                "bg-[var(--warning)]/15 text-[var(--warning)] border-[var(--warning)]/30",
             danger: "bg-[var(--danger)]/12 text-[var(--danger)] border-[var(--danger)]/25",
         };
         return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[10px] font-bold ${map[tone] || map.neutral}">${this.esc(text)}</span>`;
@@ -117,17 +120,26 @@ window.Roaster = Object.assign(window.Roaster || {}, {
         el.setAttribute("role", "status");
         el.innerHTML =
             '<div class="h-9 w-9 rounded-xl flex items-center justify-center shrink-0" style="background:color-mix(in oklch,' +
-            t.color + ' 15%,transparent);color:' + t.color + '">' +
+            t.color +
+            " 15%,transparent);color:" +
+            t.color +
+            '">' +
             this.icon(t.icon, "w-4 h-4") +
             '</div><div class="flex-1 min-w-0 pt-0.5"><div class="text-sm font-bold">' +
             this.esc(title) +
             "</div>" +
             (description
-                ? '<div class="text-xs text-[var(--muted-foreground)] mt-0.5">' + this.esc(description) + "</div>"
+                ? '<div class="text-xs text-[var(--muted-foreground)] mt-0.5">' +
+                  this.esc(description) +
+                  "</div>"
                 : "") +
             '</div><button type="button" aria-label="Close" class="h-7 w-7 rounded-lg flex items-center justify-center text-[var(--muted-foreground)] hover:bg-[var(--secondary)] transition-colors">' +
             this.icon("x", "w-4 h-4") +
-            '</button><span class="toast-progress" style="background:' + t.color + ";animation-duration:" + duration + 'ms"></span>';
+            '</button><span class="toast-progress" style="background:' +
+            t.color +
+            ";animation-duration:" +
+            duration +
+            'ms"></span>';
 
         root.appendChild(el);
         this.drawIcons();
@@ -137,7 +149,9 @@ window.Roaster = Object.assign(window.Roaster || {}, {
             if (closed) return;
             closed = true;
             el.classList.add("leaving");
-            setTimeout(function () { el.remove(); }, 300);
+            setTimeout(function () {
+                el.remove();
+            }, 300);
         };
         el.querySelector("button").onclick = close;
 
@@ -194,7 +208,7 @@ window.Roaster = Object.assign(window.Roaster || {}, {
             console.error("JSON Parse Error:", e);
             console.error("Failed to parse this raw text as JSON:", rawText);
         }
-        
+
         if (!res.ok) {
             const msg =
                 data?.message ||
@@ -263,7 +277,9 @@ function initTheme() {
         // Only update if it's different to prevent unnecessary DOM flashing
         if (b.getAttribute("data-current-icon") !== iconName) {
             // the icon spins in when it changes (skip on first paint)
-            var spin = b.hasAttribute("data-current-icon") ? " theme-icon-in" : "";
+            var spin = b.hasAttribute("data-current-icon")
+                ? " theme-icon-in"
+                : "";
             b.innerHTML = Roaster.icon(iconName, "w-4 h-4" + spin);
             b.setAttribute("data-current-icon", iconName);
             Roaster.drawIcons();
@@ -305,9 +321,19 @@ function initTheme() {
     // Public helper so other UI (e.g. Settings > Appearance) can switch theme with the same animation
     Roaster.setTheme = function (theme, origin) {
         localStorage.setItem("arr-theme", theme);
-        if (document.documentElement.classList.contains("dark") === (theme === "dark")) return Promise.resolve();
-        switchThemeAnimated(theme, origin || Roaster.$("#theme-toggle") || document.body, applyTheme);
-        return new Promise(function (r) { setTimeout(r, 30); });
+        if (
+            document.documentElement.classList.contains("dark") ===
+            (theme === "dark")
+        )
+            return Promise.resolve();
+        switchThemeAnimated(
+            theme,
+            origin || Roaster.$("#theme-toggle") || document.body,
+            applyTheme,
+        );
+        return new Promise(function (r) {
+            setTimeout(r, 30);
+        });
     };
 
     // Handle button click toggle
@@ -368,7 +394,10 @@ function switchThemeAnimated(theme, button, apply) {
     var r = button.getBoundingClientRect();
     var x = r.left + r.width / 2;
     var y = r.top + r.height / 2;
-    var radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    var radius = Math.hypot(
+        Math.max(x, innerWidth - x),
+        Math.max(y, innerHeight - y),
+    );
 
     root.classList.add("theme-vt");
     var transition = document.startViewTransition(function () {
@@ -423,7 +452,10 @@ function initShell() {
         if (!p) return;
         p.classList.remove("hidden");
         var input = Roaster.$("#palette-input");
-        if (input) setTimeout(function () { input.focus(); }, 30);
+        if (input)
+            setTimeout(function () {
+                input.focus();
+            }, 30);
     };
     var close = function () {
         Roaster.$("#command-palette") &&
@@ -472,7 +504,8 @@ function initCommandPalette() {
 
         results.innerHTML =
             '<div class="p-4 text-sm text-[var(--ink-muted)] flex items-center gap-2">' +
-            Roaster.icon("loader-2", "w-4 h-4 animate-spin") + " Searching…</div>";
+            Roaster.icon("loader-2", "w-4 h-4 animate-spin") +
+            " Searching…</div>";
         Roaster.drawIcons();
 
         try {
@@ -512,7 +545,9 @@ function initCommandPalette() {
 
 // Vertical gradient fill for line charts
 function makeGradient(canvas, height) {
-    const g = canvas.getContext("2d").createLinearGradient(0, 0, 0, height || 240);
+    const g = canvas
+        .getContext("2d")
+        .createLinearGradient(0, 0, 0, height || 240);
     const rgb = getComputedColor("--chart-fill-rgb") || "71, 98, 130";
     g.addColorStop(0, `rgba(${rgb}, 0.3)`);
     g.addColorStop(1, `rgba(${rgb}, 0)`);
@@ -534,7 +569,8 @@ function chartTooltip() {
 }
 
 if (window.Chart) {
-    Chart.defaults.font.family = '"Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
+    Chart.defaults.font.family =
+        '"Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
 }
 
 function initChart(scoreData) {
@@ -580,7 +616,11 @@ function initChart(scoreData) {
                             .trim(),
                         drawBorder: false,
                     },
-                    ticks: { stepSize: 20, color: getComputedColor("--muted-foreground"), font: { size: 11 } },
+                    ticks: {
+                        stepSize: 20,
+                        color: getComputedColor("--muted-foreground"),
+                        font: { size: 11 },
+                    },
                     border: { display: false },
                 },
                 x: {
@@ -619,7 +659,8 @@ function landing() {
                         tension: 0.4,
                         pointRadius: 3,
                         pointHoverRadius: 6,
-                        pointBackgroundColor: getComputedColor("--chart-accent"),
+                        pointBackgroundColor:
+                            getComputedColor("--chart-accent"),
                     },
                 ],
             },
@@ -628,18 +669,27 @@ function landing() {
                 maintainAspectRatio: false,
                 animation: { duration: 1600, easing: "easeOutQuart" },
                 interaction: { intersect: false, mode: "index" },
-                plugins: { legend: { display: false }, tooltip: chartTooltip() },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: chartTooltip(),
+                },
                 scales: {
                     y: {
                         min: 50,
                         max: 100,
                         grid: { color: getComputedColor("--grid-color") },
-                        ticks: { color: getComputedColor("--muted-foreground"), font: { size: 10 } },
+                        ticks: {
+                            color: getComputedColor("--muted-foreground"),
+                            font: { size: 10 },
+                        },
                         border: { display: false },
                     },
                     x: {
                         grid: { display: false },
-                        ticks: { color: getComputedColor("--muted-foreground"), font: { size: 10 } },
+                        ticks: {
+                            color: getComputedColor("--muted-foreground"),
+                            font: { size: 10 },
+                        },
                         border: { display: false },
                     },
                 },
@@ -699,7 +749,9 @@ window.chartTooltip = chartTooltip;
     input[type=password]             gets a show/hide toggle
     input[data-strength]             password strength meter
 */
-const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const prefersReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+).matches;
 const isTouch = window.matchMedia("(hover: none)").matches;
 
 const revealObserver =
@@ -712,7 +764,8 @@ const revealObserver =
                       el.classList.add("is-visible");
                       if (el.hasAttribute("data-count")) countUp(el);
                       if (el.hasAttribute("data-score-ring")) fillRing(el);
-                      if (el.hasAttribute("data-steps-line")) el.style.transform = "scaleX(1)";
+                      if (el.hasAttribute("data-steps-line"))
+                          el.style.transform = "scaleX(1)";
                       revealObserver.unobserve(el);
                   });
               },
@@ -751,7 +804,10 @@ function countUp(el) {
 }
 
 function fillRing(svg) {
-    const score = Math.max(0, Math.min(100, parseFloat(svg.getAttribute("data-score-ring")) || 0));
+    const score = Math.max(
+        0,
+        Math.min(100, parseFloat(svg.getAttribute("data-score-ring")) || 0),
+    );
     const circle = svg.querySelector("circle.progress");
     if (!circle) return;
     const len = parseFloat(circle.getAttribute("stroke-dasharray"));
@@ -803,7 +859,9 @@ function bindMagnetic(el) {
 // Click ripple on primary buttons (delegated, works for JS-rendered buttons too)
 function initRipple() {
     document.addEventListener("pointerdown", (e) => {
-        const btn = e.target.closest(".roaster-primary-button, .roaster-blue-gradient-btn");
+        const btn = e.target.closest(
+            ".roaster-primary-button, .roaster-blue-gradient-btn",
+        );
         if (!btn || btn.disabled) return;
         const r = btn.getBoundingClientRect();
         const size = Math.max(r.width, r.height);
@@ -826,14 +884,19 @@ function initScrollEffects() {
     const update = () => {
         const h = document.documentElement;
         const max = h.scrollHeight - h.clientHeight;
-        if (bar) bar.style.transform = `scaleX(${max > 0 ? h.scrollTop / max : 0})`;
+        if (bar)
+            bar.style.transform = `scaleX(${max > 0 ? h.scrollTop / max : 0})`;
         if (nav) nav.classList.toggle("nav-scrolled", h.scrollTop > 12);
 
         if (spyLinks.length) {
             let current = null;
             spyLinks.forEach((a) => {
                 const sec = document.getElementById(a.dataset.scrollspy);
-                if (sec && sec.getBoundingClientRect().top < window.innerHeight * 0.4) current = a;
+                if (
+                    sec &&
+                    sec.getBoundingClientRect().top < window.innerHeight * 0.4
+                )
+                    current = a;
             });
             spyLinks.forEach((a) => {
                 const on = a === current;
@@ -868,8 +931,12 @@ function initMobileMenu() {
         btn.innerHTML = Roaster.icon(open ? "x" : "menu", "w-5 h-5");
         Roaster.drawIcons();
     };
-    btn.addEventListener("click", () => set(btn.getAttribute("aria-expanded") !== "true"));
-    Roaster.$$("a", menu).forEach((a) => a.addEventListener("click", () => set(false)));
+    btn.addEventListener("click", () =>
+        set(btn.getAttribute("aria-expanded") !== "true"),
+    );
+    Roaster.$$("a", menu).forEach((a) =>
+        a.addEventListener("click", () => set(false)),
+    );
 }
 
 function initTypewriter() {
@@ -954,7 +1021,10 @@ function initTabs() {
         const start = () => {
             if (prefersReducedMotion) return;
             clearInterval(timer);
-            timer = setInterval(() => show((index + 1) % tabs.length, true), interval);
+            timer = setInterval(
+                () => show((index + 1) % tabs.length, true),
+                interval,
+            );
         };
 
         tabs.forEach((t, n) =>
@@ -977,15 +1047,22 @@ function initAccordion() {
                 const open = trigger.getAttribute("aria-expanded") === "true";
                 // close others
                 Roaster.$$(".accordion-item", root).forEach((other) => {
-                    other.querySelector(".accordion-trigger").setAttribute("aria-expanded", "false");
-                    other.querySelector(".accordion-panel").style.gridTemplateRows = "0fr";
+                    other
+                        .querySelector(".accordion-trigger")
+                        .setAttribute("aria-expanded", "false");
+                    other.querySelector(
+                        ".accordion-panel",
+                    ).style.gridTemplateRows = "0fr";
                     other.querySelector(".accordion-icon").style.transform = "";
                     other.classList.remove("border-[var(--primary)]/40");
                 });
                 if (!open) {
                     trigger.setAttribute("aria-expanded", "true");
-                    item.querySelector(".accordion-panel").style.gridTemplateRows = "1fr";
-                    item.querySelector(".accordion-icon").style.transform = "rotate(45deg)";
+                    item.querySelector(
+                        ".accordion-panel",
+                    ).style.gridTemplateRows = "1fr";
+                    item.querySelector(".accordion-icon").style.transform =
+                        "rotate(45deg)";
                     item.classList.add("border-[var(--primary)]/40");
                 }
             });
@@ -1004,15 +1081,39 @@ function bindDropzone(zone) {
 
     const accept = (file) => {
         if (!file) return false;
-        const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
-        if (!isPdf) {
-            Roaster.toast("Only PDF files are supported", file.name, "error");
+
+        // Check MIME types
+        const validMimes = [
+            "application/pdf",
+            "application/msword", // .doc
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document", // .docx
+        ];
+
+        const isMimeValid =
+            validMimes.includes(file.type) || file.type.startsWith("image/");
+
+        // Check filename extension (fallback in case browser/OS leaves file.type blank)
+        const isExtValid = /\.(pdf|docx?|jpe?g|png|webp)$/i.test(file.name);
+
+        if (!isMimeValid && !isExtValid) {
+            Roaster.toast(
+                "Unsupported file format",
+                "Supported formats: PDF, Word (.doc, .docx), and images (JPG, PNG, WEBP).",
+                "error",
+            );
             return false;
         }
+
+        // File size check
         if (file.size > maxMb * 1024 * 1024) {
-            Roaster.toast("File is too large", `Maximum size is ${maxMb}MB`, "error");
+            Roaster.toast(
+                "File is too large",
+                `Maximum size is ${maxMb}MB`,
+                "error",
+            );
             return false;
         }
+
         return true;
     };
 
@@ -1024,7 +1125,8 @@ function bindDropzone(zone) {
     );
     ["dragleave", "dragend"].forEach((ev) =>
         zone.addEventListener(ev, (e) => {
-            if (!zone.contains(e.relatedTarget)) zone.classList.remove("is-dragover");
+            if (!zone.contains(e.relatedTarget))
+                zone.classList.remove("is-dragover");
         }),
     );
     zone.addEventListener("drop", (e) => {
@@ -1052,8 +1154,12 @@ function bindDropzone(zone) {
             setTimeout(() => {
                 if (label && label.textContent && !label.dataset.sized) {
                     label.innerHTML =
-                        Roaster.icon("file-check-2", "w-3.5 h-3.5 inline-block -mt-0.5 mr-1") +
-                        Roaster.esc(file.name) + ` <span class="text-[var(--muted-foreground)]">· ${size} MB</span>`;
+                        Roaster.icon(
+                            "file-check-2",
+                            "w-3.5 h-3.5 inline-block -mt-0.5 mr-1",
+                        ) +
+                        Roaster.esc(file.name) +
+                        ` <span class="text-[var(--muted-foreground)]">· ${size} MB</span>`;
                     Roaster.drawIcons();
                 }
             }, 0);
@@ -1079,7 +1185,10 @@ function bindPasswordToggle(input) {
     btn.addEventListener("click", () => {
         const show = input.type === "password";
         input.type = show ? "text" : "password";
-        btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+        btn.setAttribute(
+            "aria-label",
+            show ? "Hide password" : "Show password",
+        );
         btn.innerHTML = Roaster.icon(show ? "eye-off" : "eye", "w-4 h-4");
         Roaster.drawIcons();
     });
@@ -1092,9 +1201,14 @@ function bindStrength(input) {
     meter.className = "mt-2";
     meter.innerHTML =
         '<div class="grid grid-cols-4 gap-1.5">' +
-        '<span class="h-1.5 rounded-full bg-[var(--border)] transition-colors duration-300"></span>'.repeat(4) +
+        '<span class="h-1.5 rounded-full bg-[var(--border)] transition-colors duration-300"></span>'.repeat(
+            4,
+        ) +
         '</div><div class="text-[11px] mt-1.5 text-[var(--muted-foreground)] font-medium" data-strength-label>Use 8+ characters with numbers & symbols</div>';
-    (input.closest(".relative") || input).insertAdjacentElement("afterend", meter);
+    (input.closest(".relative") || input).insertAdjacentElement(
+        "afterend",
+        meter,
+    );
     const bars = Roaster.$$("span", meter);
     const label = meter.querySelector("[data-strength-label]");
     const levels = [
@@ -1112,8 +1226,12 @@ function bindStrength(input) {
         if (/\d/.test(v)) score++;
         if (/[^A-Za-z0-9]/.test(v)) score++;
         if (v.length < 8) score = Math.min(score, 1);
-        bars.forEach((b, i) => (b.style.background = i < score ? levels[score][1] : ""));
-        label.textContent = v ? levels[score][0] : "Use 8+ characters with numbers & symbols";
+        bars.forEach(
+            (b, i) => (b.style.background = i < score ? levels[score][1] : ""),
+        );
+        label.textContent = v
+            ? levels[score][0]
+            : "Use 8+ characters with numbers & symbols";
         label.style.color = v ? levels[score][1] : "";
     });
 }
@@ -1122,7 +1240,14 @@ function greet() {
     const el = Roaster.$("#topbar-greeting");
     if (!el) return;
     const h = new Date().getHours();
-    el.textContent = h < 11 ? "Good morning" : h < 15 ? "Good afternoon" : h < 19 ? "Good evening" : "Good night";
+    el.textContent =
+        h < 11
+            ? "Good morning"
+            : h < 15
+              ? "Good afternoon"
+              : h < 19
+                ? "Good evening"
+                : "Good night";
 }
 
 // Applies the behaviours to an element subtree (used on load and for JS-rendered content)
@@ -1133,7 +1258,9 @@ function enhance(root) {
         if (scope.matches && scope.matches(sel)) list.unshift(scope);
         return list;
     };
-    pick("[data-reveal], [data-count], [data-score-ring], [data-steps-line]").forEach(observe);
+    pick(
+        "[data-reveal], [data-count], [data-score-ring], [data-steps-line]",
+    ).forEach(observe);
     pick("[data-spotlight]").forEach(bindSpotlight);
     pick("[data-tilt]").forEach(bindTilt);
     pick("[data-magnetic]").forEach(bindMagnetic);
@@ -1188,7 +1315,8 @@ Roaster.confetti = function (opts) {
     const o = Object.assign({ count: 140, duration: 2600 }, opts || {});
     const canvas = document.createElement("canvas");
     canvas.className = "no-print";
-    canvas.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:250";
+    canvas.style.cssText =
+        "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:250";
     document.body.appendChild(canvas);
     const ctx = canvas.getContext("2d");
     const dpr = window.devicePixelRatio || 1;
@@ -1196,7 +1324,15 @@ Roaster.confetti = function (opts) {
     canvas.height = innerHeight * dpr;
     ctx.scale(dpr, dpr);
 
-    const colors = ["#1f2937", "#475569", "#94a3b8", "#cbd5e1", "#5b7fa6", "#22c55e", "#e2e8f0"];
+    const colors = [
+        "#1f2937",
+        "#475569",
+        "#94a3b8",
+        "#cbd5e1",
+        "#5b7fa6",
+        "#22c55e",
+        "#e2e8f0",
+    ];
     const pieces = Array.from({ length: o.count }, () => {
         const fromLeft = Math.random() < 0.5;
         return {
