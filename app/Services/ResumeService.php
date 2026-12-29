@@ -4,6 +4,68 @@ namespace App\Services;
 
 class ResumeService
 {
+    /**
+     * Reconstructs raw text from structured sections so AI analysis and diffs stay 100% in sync.
+     */
+    public function sectionsToRawText(array $sections): string
+    {
+        $lines = [];
+
+        // Basics
+        $b = $sections['basics'] ?? [];
+        if (!empty($b['name']))
+            $lines[] = $b['name'];
+
+        if (!empty($b['title']))
+            $lines[] = $b['title'];
+
+        $contact = array_filter([$b['email'] ?? null, $b['phone'] ?? null, $b['location'] ?? null]);
+        if (!empty($contact))
+            $lines[] = implode(' · ', $contact);
+
+        // Summary
+        if (!empty($sections['summary']))
+            $lines[] = "\nSUMMARY\n" . trim($sections['summary']);
+
+        // Experience
+        if (!empty($sections['experience']) && is_array($sections['experience'])) {
+            $lines[] = "\nEXPERIENCE";
+            foreach ($sections['experience'] as $exp) {
+                $roleLine = ($exp['role'] ?? '') . (!empty($exp['company']) ? ' — ' . $exp['company'] : '');
+                if (!empty($exp['period']))
+                    $roleLine .= " ({$exp['period']})";
+                $lines[] = $roleLine;
+
+                $bullets = $exp['bullet_points'] ?? $exp['bullets'] ?? [];
+                foreach ($bullets as $bullet) {
+                    $lines[] = "• " . trim($bullet);
+                }
+            }
+        }
+
+        // Education
+        if (!empty($sections['education']) && is_array($sections['education'])) {
+            $lines[] = "\nEDUCATION";
+            foreach ($sections['education'] as $edu) {
+                $lines[] = ($edu['degree'] ?? '') . (!empty($edu['school']) ? ' — ' . $edu['school'] : '') . (!empty($edu['period']) ? " ({$edu['period']})" : '');
+            }
+        }
+
+        // Skills
+        if (!empty($sections['skills']) && is_array($sections['skills'])) 
+            $lines[] = "\nSKILLS\n" . implode(', ', $sections['skills']);
+        
+        // Projects & Certifications
+        if (!empty($sections['projects']) && is_array($sections['projects'])) {
+            $lines[] = "\nPROJECTS";
+            foreach ($sections['projects'] as $p) {
+                $lines[] = ($p['name'] ?? '') . ': ' . ($p['description'] ?? '');
+            }
+        }
+
+        return implode("\n", $lines);
+    }
+
     public function applyRewrites(string $rawText, array $rewrites): string
     {
         $result = $rawText;

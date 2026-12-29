@@ -12,6 +12,7 @@ Route::view('/register', 'pages.register')->name('register');
 Route::view('/dashboard', 'pages.dashboard')->name('dashboard');
 Route::view('/resumes', 'pages.resumes')->name('resumes.index');
 Route::view('/resumes/{id}', 'pages.resume-detail')->name('resumes.show');
+Route::view('/resumes/{id}/edit', 'pages.edit')->name('resumes.edit');
 Route::view('/resumes/{id}/export', 'pages.export')->name('resumes.export');
 Route::view('/insights', 'pages.insights')->name('insights');
 Route::view('/versions', 'pages.versions')->name('versions');

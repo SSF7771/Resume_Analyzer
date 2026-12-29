@@ -31,6 +31,7 @@ class ResumeVersion extends Model
         return [
             'parsed_sections' => 'array', // Will automatically handle the nested structure
             'version_number' => 'integer',
+            'design' => 'array',
         ];
     }
 

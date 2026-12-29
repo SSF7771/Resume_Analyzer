@@ -6,18 +6,27 @@ use App\Models\Resume;
 use App\Models\Analysis;
 use App\Services\AiAnalysisService; // Assume you moved your Gemini logic here
 use App\Services\ResumeParserService;
+use App\Services\ResumeService;
 use Illuminate\Http\Request;
 use Log;
 
 class AnalysisController extends Controller
 {
-    public function store(Resume $resume, Request $request, AiAnalysisService $aiService)
+    public function store(Resume $resume, Request $request, AiAnalysisService $aiService, ResumeService $logic)
     {
         $versionId = $request->input('version_id') ?? $resume->current_version_id;
         $version = $resume->versions()->find($versionId);
 
-        if (!$version) {
+        if (!$version)
             return response()->json(['message' => 'Version not found'], 404);
+
+        // If frontend sent updated sections right before analyzing, save them first
+        if ($request->has('parsed_sections')) {
+            $updatedSections = $request->input('parsed_sections');
+            $version->update([
+                'parsed_sections' => $updatedSections,
+                'raw_text' => $logic->sectionsToRawText($updatedSections),
+            ]);
         }
 
         $result = $aiService->analyze($version->raw_text, $request->input('target_role'));
@@ -45,7 +54,7 @@ class AnalysisController extends Controller
         $version->update(['latest_analysis_id' => $analysis->id]);
 
         return response()->json([
-            'success' => true, 
+            'success' => true,
             'analysis' => $analysis
         ], 201);
     }
