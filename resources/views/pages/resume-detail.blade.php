@@ -470,6 +470,7 @@
                         const actions = `
                             <div class="flex items-center gap-2">
                                 <a href="/resumes" class="roaster-secondary-button inline-flex items-center gap-2 h-10 px-4 rounded-xl text-sm font-semibold">${icon("arrow-left")} <span class="hidden sm:inline">All resumes</span></a>
+                                <a href="/resumes/${encodeURIComponent(id)}/edit" class="roaster-secondary-button inline-flex items-center gap-2 h-10 px-4 rounded-xl text-sm font-semibold">${icon("pencil")} <span class="hidden sm:inline">Edit Canvas</span></a>
                                 <a href="/resumes/${encodeURIComponent(id)}/export" class="roaster-primary-button inline-flex items-center gap-2 h-10 px-4 rounded-xl text-sm font-semibold">${icon("download")} Export PDF</a>
                             </div>`;
 

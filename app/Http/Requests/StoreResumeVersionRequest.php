@@ -26,7 +26,7 @@ class StoreResumeVersionRequest extends FormRequest
             'parsed_sections.basics.name' => 'string|max:255',
             'parsed_sections.experience.*.company' => 'string',
             'parsed_sections.experience.*.role' => 'string',
-            'source_type' => 'required|in:upload,rewrite',
+            'source_type' => 'required|in:upload,rewrite,manual_edit',
         ];
     }
 }

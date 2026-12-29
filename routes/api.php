@@ -49,6 +49,9 @@ Route::middleware('auth:sanctum')->group(function () {
     // Resume Versions
     Route::get('/versions', [VersionController::class, 'index']);
     Route::get('/versions/search', [VersionController::class, 'search']);
+    
+    // Save live edits in-place (no version increment)
+    Route::put('/resumes/{resume}/versions/{versionId}', [VersionController::class, 'update']);
 
     // Analyses & Rewrites
     Route::post('/resumes/{resume}/analyze', [AnalysisController::class, 'store']);
